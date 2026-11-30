@@ -1,11 +1,9 @@
-FROM node:22-alpine as builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
-COPY frontend/package.json ./
-# Run install with legacy-peer-deps to avoid potential conflicts with scaffolded versions
-RUN npm install
+COPY frontend/package*.json ./
+RUN npm ci
 COPY frontend/ .
-# Copy VERSION file to root so ../VERSION works (since WORKDIR is /app)
 COPY VERSION /VERSION
 RUN npm run build
 

@@ -6,7 +6,7 @@ import structlog
 from .settings import settings
 
 
-def configure_logging():
+def configure_logging() -> None:
     shared_processors = [
         structlog.contextvars.merge_contextvars,
         structlog.processors.add_log_level,
@@ -29,5 +29,8 @@ def configure_logging():
         cache_logger_on_first_use=True,
     )
 
-    # Cargo-culted from structlog docs to make standard library logging work
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=settings.LOG_LEVEL)
+
+
+def get_logger(name: str) -> structlog.stdlib.BoundLogger:
+    return structlog.get_logger(name)

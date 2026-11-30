@@ -5,7 +5,7 @@ import argparse
 import re
 import subprocess
 from collections.abc import Iterable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 VERSION_FILE = Path("VERSION")
@@ -58,10 +58,10 @@ def calculate_next_version(
     if release_type not in {"stable", "nightly"}:
         raise ValueError(f"Unsupported release type: {release_type}")
 
-    current_time = datetime.now(timezone.utc) if now is None else now
+    current_time = datetime.now(UTC) if now is None else now
     if current_time.tzinfo is None:
         raise ValueError("The supplied time must include a timezone.")
-    current_time = current_time.astimezone(timezone.utc)
+    current_time = current_time.astimezone(UTC)
     current_period = (current_time.year, current_time.month)
 
     stable_versions = [

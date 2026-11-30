@@ -14,18 +14,19 @@ pydantic-settings = "^2.1.0"
 httpx = "^0.26.0"
 mutagen = "^1.47.0"
 structlog = "^24.1.0"
-opentelemetry-api = "^1.22.0"
-opentelemetry-sdk = "^1.22.0"
-opentelemetry-instrumentation-fastapi = "^0.43b0"
 python-multipart = "^0.0.9"
-pyinstaller = "^6.17.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.0.0"
 ruff = "^0.2.0"
 mypy = "^1.8.0"
-black = "^24.1.0"
 pillow = "^12.0.0"
+
+[tool.poetry.group.build]
+optional = true
+
+[tool.poetry.group.build.dependencies]
+pyinstaller = "^6.17.0"
 
 [build-system]
 requires = ["poetry-core"]

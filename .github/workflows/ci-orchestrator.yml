@@ -23,11 +23,11 @@ env:
 
 jobs:
   lint:
-    name: Lint Codebase
+    name: Lint & Typecheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -38,9 +38,12 @@ jobs:
         run: |
           pip install poetry
           cd backend && poetry install
-      
-      - name: Run Ruff (Backend)
-        run: cd backend && poetry run ruff check .
+
+      - name: Run Ruff (Backend & Scripts)
+        run: cd backend && poetry run ruff check . ../scripts
+
+      - name: Run Mypy (Backend)
+        run: cd backend && poetry run mypy app
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -50,10 +53,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install Frontend
-        run: |
-          cd frontend 
-          npm ci
-          npm audit fix || true
+        run: cd frontend && npm ci
 
       - name: Run ESLint (Frontend)
         run: cd frontend && npm run lint
@@ -64,18 +64,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
-      - name: Python Tests
+      - name: Python & Version Manager Tests
         run: |
           pip install poetry
-          cd backend && poetry install
-          poetry run pytest
+          cd backend && poetry install && poetry run pytest
+          cd .. && python3 -m unittest discover -s scripts -p "test_*.py"
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -85,8 +85,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Frontend Build Check
-        run: |
-          cd frontend && npm ci && npm run build
+        run: cd frontend && npm ci && npm run build
 
   build:
     name: Build Containers
@@ -94,11 +93,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Set up Docker Buildx
         if: env.ACT != 'true'
         uses: docker/setup-buildx-action@v3
 
-      - name: Validate Dockerfile
+      - name: Validate Dockerfiles
         if: env.ACT != 'true'
-        run: docker build . --file Dockerfile
+        run: |
+          docker build . --file Dockerfile
+          docker build . --file frontend/Dockerfile
