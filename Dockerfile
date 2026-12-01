@@ -1,5 +1,5 @@
 # Stage 1: Build Frontend
-FROM node:22-alpine as frontend-build
+FROM node:22-alpine AS frontend-build
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
@@ -12,30 +12,22 @@ RUN npm run build
 FROM python:3.11-slim
 WORKDIR /app
 
-# Install dependencies
-RUN apt-get update && apt-get install -y \
+RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Poetry
-RUN pip install poetry
+RUN pip install --no-cache-dir poetry
 
-# Copy Backend Dependencies
 COPY backend/pyproject.toml backend/poetry.lock ./
-# Configure poetry to not create a virtualenv (easier for docker)
 RUN poetry config virtualenvs.create false \
     && poetry install --without dev --no-interaction --no-ansi
 
-# Copy Backend Code
 COPY backend/app ./app
-COPY backend/app/main.py ./app/main.py
-
-# Copy Frontend Build from Stage 1 to Backend Static dir
-# We use the path expected by the updated main.py ('static' in current dir or '../frontend/dist')
-# But in Docker we can just put it in 'static' alongside 'app' or inside 'app'.
-# main.py checks: static_dir = Path("static").
 COPY --from=frontend-build /app/frontend/dist ./static
 
-# Expose port
+RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+USER appuser
+
 EXPOSE 13010
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 CMD curl -f http://localhost:13010/api/v1/health || exit 1
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "13010"]

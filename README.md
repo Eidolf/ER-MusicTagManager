@@ -19,46 +19,42 @@ A production-ready, domain-driven automated music organization tool. Scans direc
 ### Core Functionality
 - **📂 Smart Scanning**: Recursively scans directories for audio files (MP3, FLAC, OGG, WAV, M4A). Detects existing metadata and local cover art automatically.
 - **🧠 Intelligent Identification**: Uses MusicBrainz to identify albums and tracks. Supports both **Automatic Matching** and **Manual Search** for difficult releases.
-- **🏷️ Robust Tagging**: Writes standardized **ID3v2.3** tags for maximum compatibility (Windows, macOS, Car Stereos).
-- **🔄 Progressive Workflow**: Fix "Unidentified" albums one by one with a dedicated **Review & Fix** loop. Write changes incrementally without restarting the entire session.
-- **💾 Round-Trip Persistence**: Once a file is tagged with a MusicBrainz ID, the system "remembers" it forever. Re-scanning instantly identifies the album without guessing.
-- **📦 Structured Organization**: Automatically renames and moves files into a clean directory structure: `Output/Artist/Album (Year)/01 - Title.ext`.
+- **🏷️ Robust Tagging**: Writes standardized **ID3v2.3** tags for MP3, Vorbis comments for FLAC/OGG, and MP4 tags for M4A (WAV is scanned and preserved without modifying tags).
+- **🛡️ Safe Mode & Dry-Run**: Non-destructive Safe Mode is enabled by default (copies instead of moving, skips collisions, never deletes source folders), with a full Dry-Run preview and Undo Journal rollback.
+- **🔄 Review-First Workflow**: Scan & Identify pauses for review with a transparent Confidence Score (0–100%) before any tags or files are written.
+- **💾 Round-Trip Persistence**: Once a file is tagged with a MusicBrainz ID, re-scanning MP3/FLAC/OGG/M4A files restores the release ID automatically.
+- **📦 Structured Organization**: Organizes files into `Output/Artist/Artist - Album (Year)/<filename>` while preserving extra files (`.cue`, `.log`, `.m3u`, cover art).
 
 ### Technical Highlights
-- **Modern UI**: Built with React + Vite. Features real-time progress bars, diff-views (Previous vs New Metadata), and batch processing.
-- **Robust Backend**: Python FastAPI with Domain-Driven Design (DDD) architecture.
+- **Modern UI**: Built with React + Vite + Tailwind following `ER-DesignSystem` (Light/Dark/System modes, accessible dialogs, diff-views).
+- **Robust Backend**: Python FastAPI with modular services, `1 req/s` MusicBrainz rate limiting, local response caching, and background job support.
 - **Cross-Platform**: Runs on Windows (Native .exe), Linux, and Docker.
-- **Safe & Secure**: Pre-flight validation system, signed commits, and SBOM generation.
 
 ## 📖 How to Use
 
 ### Portable Version (Windows/Linux)
 1.  Download the latest release from the [Releases Page](https://github.com/Eidolf/ER-MusicTagManager/releases).
 2.  Run the executable (`ER-MusicTagManager.exe` or `./ER-MusicTagManager`).
-3.  Open your browser at `http://localhost:8000`.
+3.  Open your browser at `http://127.0.0.1:13010`.
 
 ### Docker Version
 ```bash
 git clone https://github.com/Eidolf/ER-MusicTagManager.git
 cd ER-MusicTagManager
-docker-compose up --build
+docker compose up --build
 ```
-Access the dashboard at `http://localhost:5173` (or `http://localhost:8000` for backend API).
+Access the dashboard at `http://localhost:13011` (or `http://localhost:13010` for backend API).
 
 ### Workflow Guide
 
-1.  **Configure**: Enter your **Source Directory** (where your messy music is) and **Target Directory** (where clean music goes).
-2.  **🚀 Start Processing**: The smart wizard runs the pipeline:
-    - **Scan**: Findings files.
-    - **Identify**: Matching against MusicBrainz.
-3.  **review & Fix** (If needed):
-    - If albums are unmatched, you will see a <span style="color:red">**⚠️ Red Banner**</span>.
-    - Click **Review & Fix** to open the details.
-    - Use **Deep Search** to find the correct release manually.
-    - Click **Confirm & Write 💾** to immediately save the correct tags to your files.
-4.  **💾 Write & Organize**:
-    - Once all albums are green (Matched), click **Write & Organize All** in the Green Banner.
-    - Your music is now perfectly tagged and sorted!
+1.  **Configure**: Enter your **Source Directory** and **Target Directory**, and verify **Safe Mode** (enabled by default).
+2.  **🔍 Scan & Identify**: Scans files and matches against MusicBrainz with a Confidence Score, then pauses for review.
+3.  **Review & Fix** (If needed):
+    - If albums need review, click **Review & Fix** and use **Deep Search** to select the exact release.
+4.  **👁️ Preview & Write**:
+    - Click **Preview (Dry-Run)** to inspect planned file and tag changes.
+    - Click **Write & Organize** to embed tags and copy/move files into the target directory.
+    - Use **Undo Journal** at any time to roll back a tag or organize session.
 
 ## 🛠️ Development
 

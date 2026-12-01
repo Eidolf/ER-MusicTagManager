@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import version_manager
 
@@ -11,7 +11,7 @@ class VersionManagerTests(unittest.TestCase):
             "v2026.11.3-nightly.20261114.1200",
             "v2026.11.3-beta",
         ]
-        now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
 
         self.assertEqual(
             version_manager.calculate_next_version("stable", tags, now),
@@ -20,7 +20,7 @@ class VersionManagerTests(unittest.TestCase):
 
     def test_nightly_and_stable_share_candidate_but_nightly_is_unique(self) -> None:
         tags = ["v2026.11.2", "v2026.11.3-nightly.20261114.1200.101"]
-        now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
 
         first = version_manager.calculate_next_version("nightly", tags, now, "101.1")
         second = version_manager.calculate_next_version("nightly", tags, now, "101.2")
@@ -32,7 +32,7 @@ class VersionManagerTests(unittest.TestCase):
 
     def test_only_a_new_stable_tag_advances_the_next_candidate(self) -> None:
         tags = ["v2026.11.3", "v2026.11.4-nightly.20261114.1200.102"]
-        now = datetime(2026, 11, 15, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 11, 15, 12, 0, tzinfo=UTC)
 
         self.assertEqual(
             version_manager.calculate_next_version("stable", tags, now),
@@ -41,7 +41,7 @@ class VersionManagerTests(unittest.TestCase):
 
     def test_new_month_starts_at_patch_one(self) -> None:
         tags = ["v2026.10.8", "2026.11.5"]
-        now = datetime(2026, 12, 1, 0, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 12, 1, 0, 0, tzinfo=UTC)
 
         self.assertEqual(
             version_manager.calculate_next_version("stable", tags, now),
@@ -57,7 +57,7 @@ class VersionManagerTests(unittest.TestCase):
             version_manager.calculate_next_version(
                 "beta",
                 [],
-                datetime(2026, 11, 15, tzinfo=timezone.utc),
+                datetime(2026, 11, 15, tzinfo=UTC),
             )
 
     def test_future_stable_tag_is_rejected(self) -> None:
@@ -65,7 +65,7 @@ class VersionManagerTests(unittest.TestCase):
             version_manager.calculate_next_version(
                 "stable",
                 ["v2026.12.1"],
-                datetime(2026, 11, 15, tzinfo=timezone.utc),
+                datetime(2026, 11, 15, tzinfo=UTC),
             )
 
 
