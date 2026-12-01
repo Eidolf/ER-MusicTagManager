@@ -1,4 +1,5 @@
 import sys
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,7 +13,7 @@ from app.core.settings import settings
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     configure_logging()
     yield
 
@@ -40,7 +41,7 @@ app.include_router(api_router, prefix="/api/v1")
 # OR if we are running in a PyInstaller bundle (sys._MEIPASS)
 if getattr(sys, 'frozen', False):
     # PyInstaller creates a temp folder and stores path in _MEIPASS
-    base_dir = Path(sys._MEIPASS)
+    base_dir = Path(sys._MEIPASS)  # type: ignore[attr-defined]
     static_dir = base_dir / "static"
 else:
     static_dir = Path("static")

@@ -1,5 +1,6 @@
 import logging
 import sys
+from typing import Any
 
 import structlog
 
@@ -7,7 +8,7 @@ from .settings import settings
 
 
 def configure_logging() -> None:
-    shared_processors = [
+    shared_processors: list[structlog.types.Processor] = [
         structlog.contextvars.merge_contextvars,
         structlog.processors.add_log_level,
         structlog.processors.TimeStamper(fmt="iso"),
@@ -32,5 +33,5 @@ def configure_logging() -> None:
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=settings.LOG_LEVEL)
 
 
-def get_logger(name: str) -> structlog.stdlib.BoundLogger:
+def get_logger(name: str) -> Any:
     return structlog.get_logger(name)

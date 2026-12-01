@@ -7,6 +7,7 @@ import { LibraryHealthModal } from './components/LibraryHealthModal';
 import { ManualSearchModal } from './components/ManualSearchModal';
 import { MetadataDiffModal } from './components/MetadataDiffModal';
 import { UndoModal } from './components/UndoModal';
+import { findOriginalFile } from './findOriginalFile';
 import {
     Album,
     DryRunAlbumPlan,
@@ -254,15 +255,7 @@ function App() {
     };
 
     const handleDiff = (file: MusicFile) => {
-        let original: MusicFile | undefined;
-        for (const alb of scannedAlbums) {
-            const found = alb.files.find((f) => f.filename === file.filename && f.size_bytes === file.size_bytes);
-            if (found) {
-                original = found;
-                break;
-            }
-        }
-        setDiffFile({ file, original });
+        setDiffFile({ file, original: findOriginalFile(scannedAlbums, file) });
     };
 
     const openUndoJournal = async () => {

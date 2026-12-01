@@ -118,7 +118,7 @@ class IdentificationService:
             try:
                 response = await self._request_with_retry(client, f"{self.BASE_URL}/release", params=params)
                 if response and response.status_code == 200:
-                    releases = response.json().get("releases", [])
+                    releases: list[dict[str, Any]] = response.json().get("releases", [])
                     self.cache.set("mb_search", cache_key, releases)
                     return releases
             except Exception as exc:
@@ -140,7 +140,7 @@ class IdentificationService:
             client, f"{self.BASE_URL}/release/{mb_release_id}", params=lookup_params
         )
         if response and response.status_code == 200:
-            details = response.json()
+            details: dict[str, Any] = response.json()
             self.cache.set("mb_release", mb_release_id, details)
             return details
         return None
